@@ -24,20 +24,32 @@ public class AuthServiceClien {
 	}
 	
 
-	public Boolean validateToken(String token){
-		Map<String, String> request = new HashMap<>();
-		request.put("token", token);
+//	public Boolean validateToken(String token){
+//		Map<String, String> request = new HashMap<>();
+//		request.put("token", token);
+//		try{
+//			ResponseEntity<Map> response = restTemplate.postForEntity(
+//					baseUrl+"/auth/login", request, Map.class
+//
+//			);
+//            Boolean isValid = (Boolean) response.getBody().get("valid");
+//			return Boolean.TRUE.equals(isValid);
+//		}catch(Exception e){
+//			return Boolean.FALSE;
+//		}
+//
+//	}
+
+	public Boolean validateToken(){
 		try{
-			ResponseEntity<Map> response = restTemplate.postForEntity(
-					baseUrl+"/auth/login", request, Map.class
-					
+			ResponseEntity<Map> response = restTemplate.getForEntity(
+					baseUrl + "/auth/validate", Map.class
 			);
 			Boolean isValid = (Boolean) response.getBody().get("valid");
 			return Boolean.TRUE.equals(isValid);
-		}catch(Exception e){
+		} catch (Exception e){
 			return Boolean.FALSE;
 		}
-		
 	}
 	
 	

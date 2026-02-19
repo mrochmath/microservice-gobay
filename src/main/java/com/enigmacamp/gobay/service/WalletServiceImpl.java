@@ -4,8 +4,10 @@ import com.enigmacamp.gobay.dto.request.WalletDebitRequest;
 import com.enigmacamp.gobay.dto.response.WalletDebitResponse;
 import com.enigmacamp.gobay.entity.Wallet;
 import com.enigmacamp.gobay.repository.WalletRepository;
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -16,28 +18,51 @@ public class WalletServiceImpl implements WalletService{
 	
 	AuthServiceClien authServiceClien;
 	WalletRepository walletRepository;
-	
-	public WalletServiceImpl(WalletRepository walletRepository, AuthServiceClien authServiceClien) {
-		this.walletRepository = walletRepository;
+	RestTemplate restTemplate;
+
+	@Autowired
+	public WalletServiceImpl(AuthServiceClien authServiceClien, WalletRepository walletRepository, RestTemplate restTemplate) {
 		this.authServiceClien = authServiceClien;
+		this.walletRepository = walletRepository;
+		this.restTemplate = restTemplate;
 	}
-	
+
 	@Override
 	public Wallet createWallet(Wallet wallet) {
 		return walletRepository.save(wallet);
 	}
 	
+//	@Override
+//	public List<Wallet> findAllWallet(String header) {
+//		if(header ==  null || !header.startsWith("Bearer ") ) {
+//			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Token tidak valid");
+//		}
+//		String token = header.substring(7);
+//		Boolean isValid = authServiceClien.validateToken();
+//
+//		if(!isValid) {
+//			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Token tidak valid");
+//		}
+//		return walletRepository.findAll();
+//	}
+
 	@Override
 	public List<Wallet> findAllWallet(String header) {
-		if(header ==  null || !header.startsWith("Bearer ") ) {
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("Authorization", header);
+		HttpEntity<String> entity = new HttpEntity<>(null, headers);
+
+		ResponseEntity<Boolean> response = restTemplate.exchange(
+				"http://localhost:8080/auth/validate",
+				HttpMethod.POST,
+				entity,
+				Boolean.class
+		);
+
+		if(Boolean.FALSE.equals(response.getBody())){
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Token tidak valid");
 		}
-		String token = header.substring(7);
-		Boolean isValid = authServiceClien.validateToken(token);
-		
-		if(!isValid) {
-			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Token tidak valid");
-		}
+
 		return walletRepository.findAll();
 	}
 	
